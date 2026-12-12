@@ -33,3 +33,18 @@ The API was modified to verify authentication and resource ownership before retu
 The ownership check successfully prevented User A from accessing User B's data in the local practice environment.
 
 Note: Session tokens are simulated for educational purposes and are not production-grade authentication.
+## Git Development Notes
+
+- Created a separate branch named `task2-idor-remediation`.
+- Implemented authentication using simulated Bearer tokens.
+- Added resource ownership verification.
+- Verified that users cannot access another user's data.
+- Automated tests cover successful access, unauthorized access, and invalid tokens.
+
+## Test Results
+
+| Test Case | Expected Result | Status |
+|---|---|---|
+| User accesses own data | 200 OK | PASS |
+| User accesses another user's data | 403 Forbidden | PASS |
+| Invalid authentication token | 401 Unauthorized | PASS |
