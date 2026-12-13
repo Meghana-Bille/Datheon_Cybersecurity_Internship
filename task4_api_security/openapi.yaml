@@ -1,0 +1,43 @@
+
+openapi: 3.0.3
+
+info:
+  title: Task 4 Secure API
+  version: 1.0.0
+  description: API demonstrating security controls and PII masking.
+
+servers:
+  - url: http://127.0.0.1:3003
+
+paths:
+  /health:
+    get:
+      summary: Check API health
+      responses:
+        "200":
+          description: API is running
+
+  /api/public/users:
+    get:
+      summary: Get public user information with masked PII
+      responses:
+        "200":
+          description: User information with masked email and phone
+
+  /api/restricted:
+    get:
+      summary: Access restricted API
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Access granted
+        "401":
+          description: Unauthorized
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
