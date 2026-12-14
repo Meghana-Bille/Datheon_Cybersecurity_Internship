@@ -1,72 +1,103 @@
+# Task 1 – Reconnaissance and IDOR Vulnerability Analysis
 
-# Datheon Cybersecurity Internship
+## 1. Objective
 
-## Task 1: Black-Box Reconnaissance & URL Parameter Fuzzing
+The objective of this task is to understand API reconnaissance, inspect HTTP requests and responses, identify an Insecure Direct Object Reference (IDOR) vulnerability, and document the security weakness in a controlled local environment.
 
-### Objective
-Understand how URL parameters work and learn how an IDOR (Insecure Direct Object Reference) vulnerability can expose another user's information.
+## 2. Project Overview
 
-### Tools
-- Visual Studio Code
+A simple Node.js HTTP API was developed using dummy user information to demonstrate an IDOR vulnerability.
+
+The application allows users to retrieve information using a user ID passed through a URL query parameter.
+
+**Local application URL:** `http://127.0.0.1:3000`
+
+**API Endpoint:** `GET /api/user?userId=<user_id>`
+
+## 3. Technologies Used
+
+- JavaScript
 - Node.js
-- Google Chrome
-- Browser Developer Tools
-- cURL
+- HTTP module
+- URL module
+- Visual Studio Code
+- Web Browser / Developer Tools
 
-### Learning Plan
-1. Understand API endpoints and URL parameters.
-2. Inspect HTTP requests and responses.
-3. Identify the IDOR vulnerability in a local practice application.
-4. Document the vulnerability.
-5. Prepare a responsible vulnerability disclosure report.
+## 4. Application Structure
 
-### Practice Environment
-A local Node.js API using dummy user data.
+```text
+task1_reconnaissance/
+├── README.md
+└── server.js
+```
 
-**Note:** All security testing will be performed only on the local practice application.
+## 5. Vulnerability Description
 
+**Vulnerability:** Insecure Direct Object Reference (IDOR)
 
-## Practical Testing Results
+The application retrieves user information directly using the supplied `userId` parameter.
 
-### Test 1: Access User A
-- Request: GET /api/user?userId=101
-- Response: HTTP 200 OK
-- Result: User A's dummy information was returned.
+The server does not implement authentication or verify whether the requester is authorized to access the requested user's information.
 
-### Test 2: Access User B
-- Request: GET /api/user?userId=102
-- Response: HTTP 200 OK
-- Result: User B's dummy information was returned.
+As a result, changing the user ID in the URL allows access to another user's dummy information.
 
-### Security Observation
-Changing the userId parameter allowed access to another user's information without authentication or ownership verification.
+## 6. Practical Testing
 
-### Identified Vulnerability
-Insecure Direct Object Reference (IDOR) / Broken Object Level Authorization (BOLA).
+### Test Case 1 – Access User A
 
-### Environment
-Local Node.js practice API using dummy data.
-### Network Inspection Evidence
+**Request:**
+```http
+GET /api/user?userId=101
+```
 
-- Request Method: GET
-- Request URL: http://127.0.0.1:3000/api/user?userId=101
-- Status Code: 200 OK
-- Remote Address: 127.0.0.1:3000
-- Content-Type: application/json
+**Expected response:** HTTP 200 OK
 
-### Observation
-The API accepts the userId query parameter and returns
-the corresponding user's information successfully.
-## URL Parameter Fuzzing Results
+**Observed result:** User A's dummy information was returned.
 
-| Test | Input | HTTP Status | Observation |
-|---|---|---|---|
-| 1 | userId=101 | 200 OK | User A data returned |
-| 2 | userId=102 | 200 OK | User B data returned |
-| 3 | userId=999 | 404 Not Found | User does not exist |
-| 4 | No userId | 404 Not Found | Missing parameter |
+### Test Case 2 – Access User B
 
-### Conclusion
-The API returns user information based only on the supplied
-userId parameter. It does not verify authentication or
-resource ownership.
+**Request:**
+```http
+GET /api/user?userId=102
+```
+
+**Expected response:** HTTP 200 OK
+
+**Observed result:** User B's dummy information was returned.
+
+### Test Case 3 – Invalid User ID
+
+**Request:**
+```http
+GET /api/user?userId=999
+```
+
+**Observed result:** HTTP 404 Not Found with the message `User not found`.
+
+## 7. Root Cause
+
+The application uses the supplied user ID to retrieve records without checking the identity and permissions of the requester.
+
+The missing authentication and object-level authorization checks create the IDOR vulnerability.
+
+## 8. Recommended Remediation
+
+- Implement proper user authentication.
+- Verify ownership or access permissions for every requested object.
+- Apply server-side authorization checks.
+- Avoid relying on user-supplied object identifiers as proof of authorization.
+- Include negative authorization test cases.
+
+## 9. Learning Outcomes
+
+- Understanding API endpoints and URL parameters.
+- Inspecting HTTP requests and responses.
+- Recognizing IDOR vulnerabilities.
+- Understanding the importance of object-level authorization.
+- Documenting security findings and remediation recommendations.
+
+## 10. Security Disclaimer
+
+This application is intentionally vulnerable and was developed exclusively for educational testing using dummy data on localhost.
+
+No production systems or real user information were tested.
